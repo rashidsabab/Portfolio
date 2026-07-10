@@ -1,0 +1,796 @@
+    <!DOCTYPE html>
+    <html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MD Rashid Sabab | EEE Portfolio</title>
+        
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+        
+        <!-- Icons -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        
+        <!-- Tailwind Configuration -->
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            heading: ['Space Grotesk', 'sans-serif'],
+                            cursive: ['Caveat', 'cursive'],
+                        },
+                        colors: {
+                            brand: {
+                                dark: '#0B1120',
+                                card: 'rgba(30, 41, 59, 0.7)',
+                                primary: '#0ea5e9', // Sky blue
+                                accent: '#38bdf8',
+                            }
+                        }
+                    }
+                }
+            }
+        </script>
+
+        <style>
+            body {
+                background-color: #0B1120;
+                color: #f8fafc;
+                overflow-x: hidden;
+            }
+
+            /* Canvas Background */
+            #canvas-bg {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                z-index: -1;
+                opacity: 0.6;
+            }
+
+            /* Glassmorphism utility */
+            .glass {
+                background: rgba(15, 23, 42, 0.6);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            }
+
+            /* Floating Animation */
+            .float-anim {
+                animation: float 6s ease-in-out infinite;
+            }
+            
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-20px); }
+                100% { transform: translateY(0px); }
+            }
+
+            /* Glowing effect */
+            .glow-text {
+                text-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+            }
+            
+            .glow-box:hover {
+                box-shadow: 0 0 25px rgba(14, 165, 233, 0.3);
+                border-color: rgba(14, 165, 233, 0.5);
+            }
+
+            /* Scroll Reveal Setup */
+            .reveal {
+                opacity: 0;
+                transform: translateY(40px);
+                transition: all 0.8s ease-out;
+            }
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #0B1120;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #1e293b;
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: #0ea5e9;
+            }
+            
+            /* 3D Tilt Card perspective */
+            .tilt-wrapper {
+                perspective: 1000px;
+                transform-style: preserve-3d;
+            }
+            .tilt-card {
+                transition: transform 0.1s ease;
+            }
+        </style>
+    </head>
+    <body class="antialiased selection:bg-brand-primary selection:text-white relative">
+
+        <!-- Interactive Background -->
+        <canvas id="canvas-bg"></canvas>
+
+        <!-- Navigation -->
+        <nav class="fixed w-full z-50 glass top-0 transition-all duration-300" id="navbar">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex-shrink-0">
+                        <a href="#" class="font-heading font-bold text-2xl tracking-tighter text-white">
+                            R<span class="text-brand-primary">S.</span>
+                        </a>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-8">
+                            <a href="#about" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">About</a>
+                            <a href="#process" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Process</a>
+                            <a href="#education" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Education</a>
+                            <a href="#skills" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Skills</a>
+                            <a href="#certifications" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Certifications</a>
+                            <a href="#projects" class="text-gray-300 hover:text-brand-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Projects</a>
+                            <a href="#contact" class="bg-brand-primary/10 border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white transition-all px-4 py-2 rounded-full text-sm font-medium">Contact</a>
+                        </div>
+                    </div>
+                    <!-- Mobile menu button -->
+                    <div class="md:hidden flex items-center">
+                        <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                            <i class="fas fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden glass border-t border-gray-700">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <a href="#about" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">About</a>
+                    <a href="#process" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">Process</a>
+                    <a href="#education" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">Education</a>
+                    <a href="#skills" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">Skills</a>
+                    <a href="#certifications" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">Certifications</a>
+                    <a href="#projects" class="block text-gray-300 hover:text-brand-primary px-3 py-2 rounded-md text-base font-medium">Projects</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="about" class="min-h-screen flex items-center justify-center pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative z-10 bg-transparent">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+                
+                <!-- Profile Image (Left Side) -->
+                <div class="order-2 lg:order-1 flex justify-center lg:justify-end reveal h-full items-end">
+                    <!-- Added a subtle glow behind the image for the dark theme -->
+                    <img 
+                        src="image.jpg" 
+                        onerror="this.src='https://placehold.co/400x600/1e293b/38bdf8?text=Profile+Cutout'" 
+                        alt="MD Rashid Sabab" 
+                        class="w-full max-w-sm md:max-w-md object-contain object-bottom drop-shadow-[0_0_15px_rgba(14,165,233,0.15)] transition-transform duration-500 hover:scale-105"
+                        style="max-height: 80vh;"
+                    >
+                </div>
+
+                <!-- Text Content (Right Side) -->
+                <div class="order-1 lg:order-2 text-center lg:text-left reveal lg:pr-12 pt-10 lg:pt-0">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white mb-2">
+                        Hi, I'm Sabab!
+                    </h1>
+                    <h2 class="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-gray-300 mb-6 flex flex-wrap justify-center lg:justify-start items-center gap-2 lg:gap-3">
+                        An electrical <span class="font-cursive text-brand-primary text-5xl md:text-6xl lg:text-7xl lowercase transform -rotate-2 mt-1 glow-text">engineer.</span>
+                    </h2>
+                    
+                    <p class="text-gray-400 text-sm md:text-base leading-relaxed mb-10 text-justify lg:text-left">
+                        "Welcome to my portfolio! I'm a versatile engineering professional with expertise in core electronics, digital logic design, and hardware systems. Currently, I am pursuing my B.Sc. in EEE at AIUB, where I continue to refine my technical craft. With a keen eye for detail and a passion for automation, I create compelling practical solutions. Take a look at my work, and let's discuss how we can bring your ideas to life."
+                    </p>
+                    
+                    <!-- Stacked Buttons -->
+                    <div class="flex flex-col gap-4 w-full max-w-md mx-auto lg:mx-0">
+                        <a href="#skills" class="glass w-full py-3 px-6 rounded-xl border border-gray-700 text-gray-300 font-medium hover:border-brand-primary hover:text-white hover:shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-all duration-300 text-center">
+                            Skills
+                        </a>
+                        <a href="#education" class="glass w-full py-3 px-6 rounded-xl border border-gray-700 text-gray-300 font-medium hover:border-brand-primary hover:text-white hover:shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-all duration-300 text-center">
+                            Qualifications
+                        </a>
+                        <a href="#projects" class="glass w-full py-3 px-6 rounded-xl border border-gray-700 text-gray-300 font-medium hover:border-brand-primary hover:text-white hover:shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-all duration-300 text-center">
+                            About / Projects
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Engineering Process Section -->
+        <section id="process" class="py-20 relative z-10 bg-black/20 border-y border-gray-800/50 mt-10">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Engineering Process Section -->
+        <section id="process" class="py-20 relative z-10 bg-black/20 border-y border-gray-800/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">Engineering <span class="text-brand-primary">Approach</span></h2>
+                    <div class="h-1 w-20 bg-brand-primary mx-auto rounded"></div>
+                    <p class="mt-4 text-gray-400 max-w-2xl mx-auto leading-relaxed">My systematic methodology for tackling complex electrical and electronic engineering problems, from theoretical concept to physical implementation.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Step 1 -->
+                    <div class="relative reveal">
+                        <div class="glass p-6 rounded-2xl border border-gray-800 h-full hover:border-brand-primary/50 transition-colors z-10 relative">
+                            <div class="w-12 h-12 bg-brand-dark border border-brand-primary text-brand-primary rounded-full flex items-center justify-center text-xl font-bold mb-4 absolute -top-6 left-6 shadow-[0_0_15px_rgba(14,165,233,0.3)]">1</div>
+                            <h3 class="text-xl font-bold text-white mb-2 mt-4">Conceptualization</h3>
+                            <p class="text-gray-400 text-sm">Analyzing requirements, defining core parameters, and drafting initial theoretical designs and digital logic gates.</p>
+                        </div>
+                        <!-- Connector line (hidden on mobile) -->
+                        <div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gray-700"></div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="relative reveal" style="transition-delay: 100ms;">
+                        <div class="glass p-6 rounded-2xl border border-gray-800 h-full hover:border-brand-primary/50 transition-colors z-10 relative">
+                            <div class="w-12 h-12 bg-brand-dark border border-brand-primary text-brand-primary rounded-full flex items-center justify-center text-xl font-bold mb-4 absolute -top-6 left-6 shadow-[0_0_15px_rgba(14,165,233,0.3)]">2</div>
+                            <h3 class="text-xl font-bold text-white mb-2 mt-4">Simulation</h3>
+                            <p class="text-gray-400 text-sm">Utilizing tools like MATLAB and CST Studio to model behavior, optimize frequencies, and verify theoretical performance.</p>
+                        </div>
+                        <!-- Connector line -->
+                        <div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gray-700"></div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative reveal" style="transition-delay: 200ms;">
+                        <div class="glass p-6 rounded-2xl border border-gray-800 h-full hover:border-brand-primary/50 transition-colors z-10 relative">
+                            <div class="w-12 h-12 bg-brand-dark border border-brand-primary text-brand-primary rounded-full flex items-center justify-center text-xl font-bold mb-4 absolute -top-6 left-6 shadow-[0_0_15px_rgba(14,165,233,0.3)]">3</div>
+                            <h3 class="text-xl font-bold text-white mb-2 mt-4">Prototyping</h3>
+                            <p class="text-gray-400 text-sm">Translating simulations into physical reality using logic circuits, PLCs, and breadboard hardware implementations.</p>
+                        </div>
+                        <!-- Connector line -->
+                        <div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gray-700"></div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative reveal" style="transition-delay: 300ms;">
+                        <div class="glass p-6 rounded-2xl border border-brand-primary/50 bg-brand-primary/5 h-full hover:shadow-[0_0_20px_rgba(14,165,233,0.2)] transition-shadow z-10 relative">
+                            <div class="w-12 h-12 bg-brand-primary text-white rounded-full flex items-center justify-center text-xl font-bold mb-4 absolute -top-6 left-6 shadow-[0_0_15px_rgba(14,165,233,0.5)]"><i class="fas fa-check"></i></div>
+                            <h3 class="text-xl font-bold text-white mb-2 mt-4">Testing & Validation</h3>
+                            <p class="text-gray-400 text-sm">Rigorous hardware testing, isolating noise in signals, troubleshooting, and final system integration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="py-20 relative z-10 border-t border-gray-800/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">Technical <span class="text-brand-primary">Skills</span></h2>
+                    <div class="h-1 w-20 bg-brand-primary mx-auto rounded"></div>
+                    <p class="mt-4 text-gray-400 max-w-2xl mx-auto leading-relaxed">My core competencies and technical toolkit for electrical and electronic engineering.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Software & Simulation -->
+                    <div class="glass p-8 rounded-2xl border border-gray-800 glow-box reveal">
+                        <div class="w-14 h-14 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary text-2xl mb-6 shadow-[0_0_15px_rgba(14,165,233,0.3)]">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4">Software & Simulation</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-primary transition-colors">MATLAB</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-primary transition-colors">CST Studio Suite</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-primary transition-colors">NI Multisim</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-primary transition-colors">RSLogix</span>
+                        </div>
+                    </div>
+
+                    <!-- Engineering Concepts -->
+                    <div class="glass p-8 rounded-2xl border border-gray-800 glow-box reveal" style="transition-delay: 100ms;">
+                        <div class="w-14 h-14 rounded-full bg-brand-accent/20 flex items-center justify-center text-brand-accent text-2xl mb-6 shadow-[0_0_15px_rgba(56,189,248,0.3)]">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4">Engineering Concepts</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-accent transition-colors">Signal Processing</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-accent transition-colors">Telecommunications</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-accent transition-colors">Network Modeling</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-accent transition-colors">Industrial Automation</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-brand-accent transition-colors">Digital Logic Design</span>
+                        </div>
+                    </div>
+
+                    <!-- Hardware -->
+                    <div class="glass p-8 rounded-2xl border border-gray-800 glow-box reveal" style="transition-delay: 200ms;">
+                        <div class="w-14 h-14 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-2xl mb-6 shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4">Hardware</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-blue-400 transition-colors">Allen-Bradley MicroLogix 1500 PLC</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-blue-400 transition-colors">Analog Circuits</span>
+                            <span class="bg-gray-800/80 text-gray-300 px-3 py-1.5 rounded-full text-xs font-medium border border-gray-700 hover:border-blue-400 transition-colors">Digital Logic Gates</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education Section -->
+        <section id="education" class="py-20 relative z-10 border-t border-gray-800/50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">Academic <span class="text-brand-primary">Journey</span></h2>
+                    <div class="h-1 w-20 bg-brand-primary mx-auto rounded"></div>
+                </div>
+
+                <div class="relative border-l-2 border-gray-700 ml-3 md:ml-6 space-y-12">
+                    
+                    <!-- AIUB -->
+                    <div class="relative pl-8 md:pl-0 reveal">
+                        <div class="md:flex items-center justify-between">
+                            <div class="hidden md:block w-1/3 text-right pr-8 text-brand-primary font-mono">
+                                Sept 2023 — Sept 2027
+                            </div>
+                            <div class="absolute left-[-9px] md:left-1/3 top-1 md:top-auto md:ml-[-1px] w-4 h-4 rounded-full bg-brand-primary shadow-[0_0_10px_#0ea5e9]"></div>
+                            <div class="md:w-2/3 md:pl-8">
+                                <div class="glass p-6 rounded-2xl glow-box transition-all duration-300 border border-gray-800 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                        <i class="fas fa-university text-6xl text-brand-primary"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-white mb-1">B.Sc. in Electrical and Electronic Engineering (EEE)</h3>
+                                    <h4 class="text-brand-accent mb-3">American International University-Bangladesh (AIUB)</h4>
+                                    <p class="text-gray-400 text-sm"><i class="fas fa-id-card mr-2"></i>Student ID: 23-54857-3</p>
+                                    <p class="md:hidden mt-2 text-brand-primary font-mono text-sm">Sept 2023 — Sept 2027</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HSC -->
+                    <div class="relative pl-8 md:pl-0 reveal">
+                        <div class="md:flex items-center justify-between">
+                            <div class="hidden md:block w-1/3 text-right pr-8 text-gray-400 font-mono">
+                                2020 — 2022
+                            </div>
+                            <div class="absolute left-[-9px] md:left-1/3 top-1 md:top-auto md:ml-[-1px] w-4 h-4 rounded-full bg-gray-600 border-2 border-brand-dark"></div>
+                            <div class="md:w-2/3 md:pl-8">
+                                <div class="glass p-6 rounded-2xl border border-gray-800">
+                                    <h3 class="text-lg font-bold text-white mb-1">Higher Secondary Certificate (HSC)</h3>
+                                    <h4 class="text-gray-300 mb-2">Govt. Shah Sultan College, Bogura</h4>
+                                    <div class="inline-block bg-brand-primary/20 text-brand-primary px-3 py-1 rounded-full text-sm font-semibold">
+                                        GPA: 5.00 / 5.00
+                                    </div>
+                                    <p class="md:hidden mt-2 text-gray-400 font-mono text-sm">2020 — 2022</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SSC -->
+                    <div class="relative pl-8 md:pl-0 reveal">
+                        <div class="md:flex items-center justify-between">
+                            <div class="hidden md:block w-1/3 text-right pr-8 text-gray-400 font-mono">
+                                2020
+                            </div>
+                            <div class="absolute left-[-9px] md:left-1/3 top-1 md:top-auto md:ml-[-1px] w-4 h-4 rounded-full bg-gray-600 border-2 border-brand-dark"></div>
+                            <div class="md:w-2/3 md:pl-8">
+                                <div class="glass p-6 rounded-2xl border border-gray-800">
+                                    <h3 class="text-lg font-bold text-white mb-1">Secondary School Certificate (SSC)</h3>
+                                    <h4 class="text-gray-300 mb-2">Bogura Zilla School, Bogura</h4>
+                                    <div class="inline-block bg-brand-primary/20 text-brand-primary px-3 py-1 rounded-full text-sm font-semibold">
+                                        GPA: 5.00 / 5.00
+                                    </div>
+                                    <p class="md:hidden mt-2 text-gray-400 font-mono text-sm">2020</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Certifications Section -->
+        <section id="certifications" class="py-20 relative z-10 border-t border-gray-800/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">Certifications & <span class="text-brand-primary">Workshops</span></h2>
+                    <div class="h-1 w-20 bg-brand-primary mx-auto rounded"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                    
+                    <!-- Cert 1 -->
+                    <div class="glass p-6 rounded-xl border border-gray-800 flex items-center gap-6 reveal hover:border-brand-primary/50 transition-colors group">
+                        <div class="w-16 h-16 rounded-full bg-blue-900/30 flex items-center justify-center text-blue-400 flex-shrink-0 border border-blue-900/50 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-certificate text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">MATLAB Fundamentals & Modulation</h3>
+                            <p class="text-brand-primary text-sm mb-2">MathWorks / Academic</p>
+                            <p class="text-gray-400 text-xs">Comprehensive experience with matrix manipulations, digital bit streams (ASK, FSK, PSK), and advanced signal processing analysis.</p>
+                        </div>
+                    </div>
+
+                    <!-- Cert 2 -->
+                    <div class="glass p-6 rounded-xl border border-gray-800 flex items-center gap-6 reveal hover:border-brand-primary/50 transition-colors group" style="transition-delay: 100ms;">
+                        <div class="w-16 h-16 rounded-full bg-indigo-900/30 flex items-center justify-center text-indigo-400 flex-shrink-0 border border-indigo-900/50 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-robot text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Industrial Automation Practice</h3>
+                            <p class="text-brand-primary text-sm mb-2">AIUB Engineering Labs</p>
+                            <p class="text-gray-400 text-xs">Hands-on experience with Allen-Bradley MicroLogix 1500 PLC, utilizing TON/CTU instructions for automated industrial processes.</p>
+                        </div>
+                    </div>
+
+                    <!-- Cert 3 -->
+                    <div class="glass p-6 rounded-xl border border-gray-800 flex items-center gap-6 reveal hover:border-brand-primary/50 transition-colors group">
+                        <div class="w-16 h-16 rounded-full bg-cyan-900/30 flex items-center justify-center text-cyan-400 flex-shrink-0 border border-cyan-900/50 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-microchip text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Advanced Digital Logic Systems</h3>
+                            <p class="text-brand-primary text-sm mb-2">Technical Application</p>
+                            <p class="text-gray-400 text-xs">Practical exploration of sequential circuits, fundamental logic gates (AND, OR, NOT), and optimizing configurations for systems like access control.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Cert 4 -->
+                    <div class="glass p-6 rounded-xl border border-gray-800 flex items-center gap-6 reveal hover:border-brand-primary/50 transition-colors group" style="transition-delay: 100ms;">
+                        <div class="w-16 h-16 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary flex-shrink-0 border border-brand-primary/30 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users-cog text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">IEEE Student Member</h3>
+                            <p class="text-brand-primary text-sm mb-2">Institute of Electrical and Electronics Engineers</p>
+                            <p class="text-gray-400 text-xs">Active participation in the engineering community, keeping up with research papers (such as UAV patch antennas) and technological advancements.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="py-20 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">Academic <span class="text-brand-primary">Projects</span></h2>
+                    <div class="h-1 w-20 bg-brand-primary mx-auto rounded"></div>
+                    <p class="mt-4 text-gray-400">Hover over cards for an exclusive 3D perspective</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Project 1 -->
+                    <div class="tilt-wrapper reveal">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-gray-800 glow-box relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <div class="text-3xl text-brand-primary mb-6 relative z-10">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 relative z-10">Digital Parking System Logic Design</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-4 relative z-10">
+                                Engineered an automated vehicle counting and access control system utilizing fundamental logic gates (AND, OR, NOT) to monitor capacity and restrict entry when the parking lot is full.
+                            </p>
+                            <div class="flex gap-2 relative z-10">
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Logic Gates</span>
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Digital Design</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="tilt-wrapper reveal" style="transition-delay: 100ms;">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-gray-800 glow-box relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <div class="text-3xl text-brand-primary mb-6 relative z-10">
+                                <i class="fas fa-wave-square"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 relative z-10">Digital to Analog Conversion</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-4 relative z-10">
+                                Developed MATLAB scripts to modulate digital bit streams into 8-ASK, 8-FSK, and 8-PSK signals for advanced signal processing analysis.
+                            </p>
+                            <div class="flex gap-2 relative z-10">
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">MATLAB</span>
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Signal Processing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="tilt-wrapper reveal" style="transition-delay: 200ms;">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-gray-800 glow-box relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <div class="text-3xl text-brand-primary mb-6 relative z-10">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 relative z-10">UAV 2.4GHz Patch Antenna Analysis</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-4 relative z-10">
+                                Evaluated research papers and conducted intensive CST Studio simulations to verify antenna design parameters and optimize performance for UAV applications.
+                            </p>
+                            <div class="flex gap-2 relative z-10">
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">CST Studio</span>
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Telecomm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 4 -->
+                    <div class="tilt-wrapper reveal">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-gray-800 glow-box relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <div class="text-3xl text-brand-primary mb-6 relative z-10">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 relative z-10">Industrial Control Logic Implementation</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-4 relative z-10">
+                                Executed laboratory experiments utilizing TON and CTU instructions on an Allen-Bradley PLC to develop logic for automated industrial processes.
+                            </p>
+                            <div class="flex gap-2 relative z-10">
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">RSLogix</span>
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">PLC</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 5 -->
+                    <div class="tilt-wrapper reveal" style="transition-delay: 100ms;">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-gray-800 glow-box relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <div class="text-3xl text-brand-primary mb-6 relative z-10">
+                                <i class="fas fa-headphones"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 relative z-10">Audio Signal Filtering</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-4 relative z-10">
+                                Designed and evaluated high-pass and moving average filters in MATLAB to process audio and composite signals, successfully isolating random noise.
+                            </p>
+                            <div class="flex gap-2 relative z-10">
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Audio Tech</span>
+                                <span class="text-xs font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded">Filtering</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interests Card -->
+                    <div class="tilt-wrapper reveal" style="transition-delay: 200ms;">
+                        <div class="tilt-card glass h-full p-8 rounded-2xl border border-brand-primary/50 bg-brand-primary/5 relative overflow-hidden group">
+                            <div class="text-3xl text-brand-primary mb-4">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-4">Core Interests</h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-bolt text-brand-accent mt-1"></i>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-gray-200">Core Electronics</h4>
+                                        <p class="text-xs text-gray-400">Analog and digital circuit design, hardware systems, and component-level electronics.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-music text-brand-accent mt-1"></i>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-gray-200">Audio Technology</h4>
+                                        <p class="text-xs text-gray-400">Audio electronics and acoustic engineering (specifically In-Ear Monitors).</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Resume Banner Section -->
+        <section class="py-24 relative z-10 border-t border-gray-800 bg-gradient-to-br from-black/80 via-brand-dark to-brand-primary/10 overflow-hidden">
+            <!-- Decorative background elements -->
+            <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-50"></div>
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-brand-primary rounded-full mix-blend-screen filter blur-[100px] opacity-10"></div>
+            <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-brand-accent rounded-full mix-blend-screen filter blur-[100px] opacity-10"></div>
+
+            <div class="max-w-4xl mx-auto px-4 text-center reveal relative z-10">
+                <div class="inline-block p-5 rounded-full bg-brand-primary/10 border border-brand-primary/30 text-brand-primary mb-6 shadow-[0_0_30px_rgba(14,165,233,0.2)]">
+                    <i class="fas fa-file-pdf text-4xl"></i>
+                </div>
+                <h2 class="text-3xl md:text-5xl font-heading font-bold mb-6 text-white tracking-tight">Ready to dive deeper into my work?</h2>
+                <p class="text-gray-400 mb-10 max-w-2xl mx-auto text-lg leading-relaxed">
+                    Download my complete curriculum vitae to get a comprehensive overview of my academic background, technical proficiencies, and project experiences.
+                </p>
+                
+                <a href="sabab_cV (1).pdf" download class="inline-flex items-center justify-center gap-3 px-10 py-5 rounded-full bg-brand-primary text-white font-bold text-lg hover:bg-brand-accent hover:shadow-[0_0_30px_rgba(14,165,233,0.6)] transition-all duration-300 transform hover:-translate-y-1">
+                    <i class="fas fa-download text-xl"></i> Download CV (PDF)
+                </a>
+                <p class="mt-4 text-gray-500 text-sm font-mono tracking-wider"><i class="fas fa-file-alt mr-2"></i>sabab_cV (1).pdf</p>
+            </div>
+        </section>
+
+        <!-- Contact & Footer -->
+        <section id="contact" class="pt-20 pb-10 relative z-10 border-t border-gray-800 bg-black/40">
+            <div class="max-w-4xl mx-auto px-4 text-center reveal">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold mb-8">Let's <span class="text-brand-primary">Connect</span></h2>
+                <p class="text-gray-400 mb-10 max-w-2xl mx-auto">
+                    Whether you have a question, a project proposition, or just want to discuss audio engineering and digital logic, feel free to reach out.
+                </p>
+                
+                <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-16">
+                    <a href="mailto:23-54857-3@student.aiub.edu" class="glass px-8 py-4 rounded-xl border border-gray-700 hover:border-brand-primary transition-colors flex items-center gap-4 w-full md:w-auto">
+                        <div class="w-10 h-10 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Email Me</p>
+                            <p class="text-white font-medium">23-54857-3@student.aiub.edu</p>
+                        </div>
+                    </a>
+                    
+                    <a href="tel:+8801844921547" class="glass px-8 py-4 rounded-xl border border-gray-700 hover:border-brand-primary transition-colors flex items-center gap-4 w-full md:w-auto">
+                        <div class="w-10 h-10 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Call Me</p>
+                            <p class="text-white font-medium">+88 01844 921547</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="pt-8 border-t border-gray-800 text-gray-500 text-sm flex flex-col md:flex-row justify-between items-center">
+                    <p>&copy; 2024 MD Rashid Sabab. All rights reserved.</p>
+                    <p class="mt-2 md:mt-0">Electrical and Electronic Engineering</p>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            // --- Mobile Menu Toggle ---
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+
+            // --- Scroll Reveal Animation ---
+            const reveals = document.querySelectorAll('.reveal');
+            
+            const revealOnScroll = () => {
+                const windowHeight = window.innerHeight;
+                const elementVisible = 100;
+                
+                reveals.forEach(reveal => {
+                    const elementTop = reveal.getBoundingClientRect().top;
+                    if (elementTop < windowHeight - elementVisible) {
+                        reveal.classList.add('active');
+                    }
+                });
+            };
+            
+            window.addEventListener('scroll', revealOnScroll);
+            revealOnScroll(); // Trigger on load
+
+            // --- Navbar Glass Effect on Scroll ---
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('shadow-lg', 'bg-brand-dark/80');
+                    navbar.classList.remove('glass');
+                } else {
+                    navbar.classList.remove('shadow-lg', 'bg-brand-dark/80');
+                    navbar.classList.add('glass');
+                }
+            });
+
+            // --- 3D Tilt Effect for Project Cards ---
+            const tiltWrappers = document.querySelectorAll('.tilt-wrapper');
+            
+            tiltWrappers.forEach(wrapper => {
+                const card = wrapper.querySelector('.tilt-card');
+                
+                wrapper.addEventListener('mousemove', (e) => {
+                    const rect = wrapper.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -10; // Max 10 deg rotation
+                    const rotateY = ((x - centerX) / centerX) * 10;
+                    
+                    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+                
+                wrapper.addEventListener('mouseleave', () => {
+                    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+
+            // --- Canvas Particle Network Animation (Electronics/Circuit Theme) ---
+            const canvas = document.getElementById('canvas-bg');
+            const ctx = canvas.getContext('2d');
+            
+            let width, height;
+            let particles = [];
+            
+            const initCanvas = () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                particles = [];
+                
+                // Number of particles depends on screen size
+                const numParticles = Math.floor((width * height) / 15000);
+                
+                for (let i = 0; i < numParticles; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        radius: Math.random() * 1.5 + 0.5
+                    });
+                }
+            };
+            
+            const drawParticles = () => {
+                ctx.clearRect(0, 0, width, height);
+                
+                // Draw connections
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(14, 165, 233, ${0.15 - distance / 800})`; // Brand primary color
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                // Draw and update dots
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    // Bounce off edges
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+                    
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.5)'; // Brand accent color
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(drawParticles);
+            };
+            
+            window.addEventListener('resize', initCanvas);
+            initCanvas();
+            drawParticles();
+
+        </script>
+    </body>
+    </html>
